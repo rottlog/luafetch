@@ -89,18 +89,21 @@ function getmemory()
 		local dmesg = io.open('/var/run/dmesg.boot')
 
 		if dmesg then
-			local totalmem = getinfo("awk '/real memory/ {print $4}' /var/run/dmesg.boot")
-			if totalmem/1000000000 < 0.85 then
-				if totalmem/1000000 < 0.85 then
-					totalmem = string.format('%.2f KB', totalmem/1000)
+			local realmem = getinfo("awk '/real memory/ {print $4}' /var/run/dmesg.boot")
+			local totalmem
+			
+			if realmem/1000000000 < 0.85 then
+				if realmem/1000000 < 0.85 then
+					totalmem = string.format('%.2f KB', realmem/1000)
 				else
-					totalmem = string.format('%.2f MB', totalmem/1000000)
+					totalmem = string.format('%.2f MB', realmem/1000000)
 				end
 			else
-				totalmem = string.format('%.2f GB', totalmem/1000000000)
+				totalmem = string.format('%.2f GB', realmem/1000000000)
 			end
 
 			local availmem = getinfo("awk '/avail memory/ {print $4}' /var/run/dmesg.boot")
+			availmem = realmem - availmem
 			if availmem/1000000000 < 0.85 then
 				if availmem/1000000 < 0.85 then
 					availmem = string.format('%.2f KB', availmem/1000)
@@ -120,18 +123,21 @@ function getmemory()
 		local meminfo = io.open('/proc/meminfo')
 
 		if meminfo then
-			local totalmem = getinfo("awk '/MemTotal/ {print $2}' /proc/meminfo")
-			if totalmem/1000000 < 0.85 then
-				if totalmem/1000 < 0.85 then
-					totalmem = string.format('%.2f KB', totalmem)
+			local realmem = getinfo("awk '/MemTotal/ {print $2}' /proc/meminfo")
+			local totalmem
+			
+			if realmem/1000000 < 0.85 then
+				if realmem/1000 < 0.85 then
+					totalmem = string.format('%.2f KB', realmem)
 				else
-					totalmem = string.format('%.2f MB', totalmem/1000)
+					totalmem = string.format('%.2f MB', realmem/1000)
 				end
 			else
-				totalmem = string.format('%.2f GB', totalmem/1000000)
+				totalmem = string.format('%.2f GB', realmem/1000000)
 			end
 
 			local availmem = getinfo("awk '/MemAvailable/ {print $2}' /proc/meminfo")
+			availmem = realmem - availmem
 			if availmem/1000000 < 0.85 then
 				if availmem/1000 < 0.85 then
 					availmem = string.format('%.2f KB', availmem)
