@@ -162,7 +162,7 @@ function getuptime()
 
 	if uptimeinfo then
 		if (getinfo("awk '{printf \"%d\", $1/86400}' /proc/uptime")) ~= '0' then
-			uptime = getinfo("awk '{printf \"%d days, %d hours, %d minutes\\n\", $1/86400, $1/3600, ($1%3600)/60}' /proc/uptime",
+			uptime = getinfo("awk '{printf \"%d days, %d hours, %d minutes\\n\", $1/86400, ($1%86400)/3600, ($1%3600)/60}' /proc/uptime",
 							true) or 'UNKOWN'
 		else
 			uptime = getinfo("awk '{printf \"%d hours, %d minutes\\n\", $1/3600, ($1%3600)/60}' /proc/uptime",
@@ -182,7 +182,7 @@ function getuptime()
 
 		local total = (time - boot)
 		if (math.floor(total/86400)) ~= 0 then
-			uptime = math.floor(total/86400) .. ' days, ' .. math.floor(total/3600) .. ' hours, ' .. math.floor((total%3600)/60) .. ' minutes'
+			uptime = math.floor(total/86400) .. ' days, ' .. math.floor((total%86400)/3600) .. ' hours, ' .. math.floor((total%3600)/60) .. ' minutes'
 		else
 			uptime = math.floor(total/3600) .. ' hours, ' .. math.floor((total%3600)/60) .. ' minutes'
 		end
@@ -211,7 +211,7 @@ function getpackages()
 
 				local num = tmp:read('*a')
 				num = string.match(num, '%s?(%S+)')
-				pkgs = pkgs .. '(' .. p[1] .. ') ' .. num .. ' '
+				pkgs = pkgs .. num .. ' (' .. p[1] .. ') '
 
 				tmp:close()
 			end
